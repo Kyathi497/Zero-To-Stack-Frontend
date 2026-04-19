@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Zero to Stack — Full Stack Developer Program</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="deck-stage.js"></script>
+<style>
+  :root {
+    --orange: #E8500A;
+    --orange-soft: #FF7A3D;
+    --orange-glow: rgba(232, 80, 10, 0.35);
+    --navy: #1A1A2E;
+    --navy-dark: #0D0D1A;
+    --navy-darker: #08080F;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.14);
+    --text: #F5F5F7;
+    --text-dim: rgba(245, 245, 247, 0.62);
+    --text-dimmer: rgba(245, 245, 247, 0.38);
+    --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  }
+
+  html, body { margin: 0; padding: 0; background: #000; color: var(--text); font-family: var(--sans); }
+  * { box-sizing: border-box; }
+
+  /* ── Slide base ──────────────────────────────────────────────── */
+  .slide {
+    background: var(--navy-dark);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow: hidden;
+    position: relative;
+  }
+  .slide-inner {
+    position: absolute; inset: 0;
+    padding: 100px;
+    display: flex; flex-direction: column;
+  }
+
+  /* Shared grid background */
+  .grid-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 80%);
+  }
+  .dot-bg {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* Orange glow blobs */
+  .glow-orange {
+    position: absolute;
+    width: 900px; height: 900px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,80,10,0.22) 0%, rgba(232,80,10,0) 60%);
+    pointer-events: none;
+    filter: blur(20px);
+  }
+
+  /* ── Typography scale ───────────────────────────────────────── */
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 22px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--orange);
+    font-weight: 500;
+    margin: 0 0 28px;
+    display: inline-flex; align-items: center; gap: 14px;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--orange);
+    display: inline-block;
+  }
+  h1.title { font-size: 120px; line-height: 0.95; letter-spacing: -0.035em; font-weight: 800; margin: 0; }
+  h2.title { font-size: 88px; line-height: 0.98; letter-spacing: -0.03em; font-weight: 700; margin: 0; }
+  h3.title { font-size: 64px; line-height: 1.02; letter-spacing: -0.025em; font-weight: 700; margin: 0; }
+  .subtitle { font-size: 34px; line-height: 1.3; color: var(--text-dim); font-weight: 400; margin: 32px 0 0; max-width: 1100px; }
+  .body { font-size: 28px; line-height: 1.45; color: var(--text-dim); font-weight: 400; }
+  .small { font-size: 22px; line-height: 1.4; color: var(--text-dimmer); font-family: var(--mono); }
+
+  .accent { color: var(--orange); }
+  .mono { font-family: var(--mono); }
+
+  /* ── Logo lockup ────────────────────────────────────────────── */
+  .logo {
+    display: inline-flex; align-items: center; gap: 14px;
+    font-weight: 700; font-size: 26px; letter-spacing: -0.01em;
+    color: var(--text);
+  }
+  .logo-mark {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    background: var(--orange);
+    color: #fff;
+    font-weight: 800;
+    font-size: 20px;
+    font-family: var(--mono);
+    position: relative;
+    overflow: hidden;
+  }
+  .logo-mark::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.25), transparent 50%);
+  }
+  .logo span b { color: var(--orange); font-weight: 700; }
+
+  /* Slide frame (footer w/ page number) */
+  .slide-chrome {
+    position: absolute; left: 100px; right: 100px; bottom: 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 18px; color: var(--text-dimmer);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    pointer-events: none;
+  }
+  .slide-chrome .page-num { color: var(--orange); }
+
+  /* ── Animations ─────────────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--rot, 0deg)); }
+    50%      { transform: translateY(-20px) rotate(var(--rot, 0deg)); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @keyframes marquee-rev {
+    from { transform: translateX(-50%); }
+    to   { transform: translateX(0); }
+  }
+  @keyframes scan {
+    0%   { transform: translateY(-100%); opacity: 0; }
+    50%  { opacity: 1; }
+    100% { transform: translateY(100%); opacity: 0; }
+  }
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50%      { opacity: 1;   transform: scale(1.04); }
+  }
+  @keyframes cursor-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+  @keyframes draw-line {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+
+  /* Reveal: hidden by default, animate in when slide becomes active */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 900ms cubic-bezier(.2,.7,.2,1), transform 900ms cubic-bezier(.2,.7,.2,1); }
+  [data-deck-active] .reveal { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 120ms; }
+  .reveal-delay-2 { transition-delay: 240ms; }
+  .reveal-delay-3 { transition-delay: 360ms; }
+  .reveal-delay-4 { transition-delay: 480ms; }
+  .reveal-delay-5 { transition-delay: 600ms; }
+  .reveal-delay-6 { transition-delay: 720ms; }
+  .reveal-delay-7 { transition-delay: 840ms; }
+  .reveal-delay-8 { transition-delay: 960ms; }
+  .fade-in { opacity: 0; transition: opacity 1200ms ease; transition-delay: 300ms; }
+  [data-deck-active] .fade-in { opacity: 1; }
+
+  /* Always-on animations (decorative) */
+  .float { animation: float 6s ease-in-out infinite; }
+  .marquee-track { animation: marquee 38s linear infinite; }
+  .marquee-track-rev { animation: marquee-rev 44s linear infinite; }
+
+  /* ─────────────────────────────────────────────────────────────
+     SLIDE 1 — COVER
+     ───────────────────────────────────────────────────────────── */
+  .s-cover { background: var(--navy-dark); }
+  .s-cover .cover-layout {
+    position: absolute; inset: 0;
+    display: grid; grid-template-rows: auto 1fr auto;
+    padding: 80px 100px;
+  }
+  .s-cover .cover-top { display: flex; justify-content: space-between; align-items: center; z-index: 5; }
+  .s-cover .cover-badge {
+    font-family: var(--mono); font-size: 20px; color: var(--text-dim);
+    letter-spacing: 0.15em; text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 14px;
+  }
+  .s-cover .cover-badge .dot {
+    width: 10px; height: 10px; border-radius: 50%; background: var(--orange);
+    box-shadow: 0 0 20px var(--orange);
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+  .s-cover .cover-center {
+    display: flex; flex-direction: column; justify-content: center;
+    z-index: 5; position: relative;
+  }
+  .cover-title {
+    font-size: 280px; line-height: 0.88; letter-spacing: -0.05em; font-weight: 800;
+    margin: 0;
+  }
+  .cover-title .line2 {
+    color: var(--orange);
+    display: block;
+    position: relative;
+  }
+  .cover-title .cursor {
+    display: inline-block;
+    width: 12px; height: 180px;
+    background: var(--orange);
+    vertical-align: middle;
+    margin-left: 24px;
+    animation: cursor-blink 1.1s steps(1, end) infinite;
+    transform: translateY(-20px);
+  }
+  .cover-sub {
+    font-family: var(--mono); font-size: 26px; color: var(--text-dim);
+    margin-top: 48px; letter-spacing: 0.02em;
+    display: flex; gap: 40px; flex-wrap: wrap;
+  }
+  .cover-sub span b { color: var(--orange); font-weight: 500; }
+  .s-cover .cover-bottom { display: flex; justify-content: space-between; align-items: flex-end; z-index: 5; }
+  .s-cover .cover-bottom .meta { font-family: var(--mono); font-size: 18px; color: var(--text-dimmer); letter-spacing: 0.12em; text-transform: uppercase; }
+
+  /* Floating code snippets on cover */
+  .code-float {
+    position: absolute;
+    background: rgba(26, 26, 46, 0.75);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 18px;
+    line-height: 1.5;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    z-index: 2;
+    opacity: 0.9;
+  }
+  .code-float .k { color: #FF7A3D; }
+  .code-float .s { color: #8BE9A3; }
+  .code-float .p { color: #9BB5FF; }
+  .code-float .c { color: rgba(255,255,255,0.35); font-style: italic; }
+  .code-float .t { color: #F5F5F7; }
+
+  /* ─────────────────────────────────────────────────────────────
+     SLIDE 2 — AT A GLANCE
+     ───────────────────────────────────────────────────────────── */
+  .g-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 80px; }
+  .stat-grid {
+    display: flex !important;
+    flex-direction: row !important;
+    gap: 28px;
+    margin-top: auto;
+    width: 100%;
+  }
+  .stat-grid > .stat-card { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; }
+  .stat-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 48px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--orange), transparent);
+    opacity: 0.5;
+  }
+  .stat-num {
+    font-size: 120px; line-height: 1; letter-spacing: -0.04em;
+    font-weight: 800; color: var(--text);
+    font-variant-numeric: tabular-nums;
+    display: flex; align-items: baseline;
+  }
+  .stat-num .suffix { font-size: 52px; color: var(--orange); margin-left: 6px; font-weight: 700; }
+  .stat-label {
+    font-family: var(--mono); font-size: 22px; color: var(--text-dim);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-top: 20px;
+  }
+  .stat-note { font-size: 22px; color: var(--text-dimmer); margin-top: 12px; }
+
+  /* ─────────────────────────────────────────────────────────────
+     SLIDE 3 — TECH STACK
+     ───────────────────────────────────────────────────────────── */
+  .s-tech .marquee-wrap {
+    position: absolute; left: 0; right: 0;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+  }
+  .s-tech .marquee-row-1 { top: 480px; }
+  .s-tech .marquee-row-2 { top: 680px; }
+  .marquee-track, .marquee-track-rev {
+    display: flex; gap: 28px; width: max-content;
+  }
+  .tech-chip {
+    display: inline-flex; align-items: center; gap: 18px;
+    padding: 28px 40px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    white-space: nowrap;
+    font-size: 34px; font-weight: 600; letter-spacing: -0.01em;
+    color: var(--text);
+    min-width: 280px;
+    transition: border-color 300ms, box-shadow 300ms;
+  }
+  .tech-chip .ic {
+    width: 56px; height: 56px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 700; font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     SLIDE 4/5 — CURRICULUM
+     ───────────────────────────────────────────────────────────── */
+  .curriculum-layout { display: grid; grid-template-columns: 360px 1fr; gap: 80px; flex: 1; min-height: 0; }
+  .curr-left .track-tag {
+    font-family: var(--mono); font-size: 20px;
+    color: var(--orange); letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .curr-left h2 { font-size: 72px; line-height: 1; letter-spacing: -0.03em; margin: 0; font-weight: 800; }
+  .curr-left .lead { font-size: 26px; color: var(--text-dim); margin-top: 32px; line-height: 1.45; }
+  .curr-left .tot {
+    margin-top: 56px;
+    padding: 28px; border: 1px solid var(--line); border-radius: 16px;
+    background: rgba(255,255,255,0.02);
+  }
+  .curr-left .tot .big { font-size: 64px; font-weight: 800; letter-spacing: -0.03em; color: var(--orange); }
+  .curr-left .tot .sm { font-family: var(--mono); font-size: 18px; color: var(--text-dim); letter-spacing: 0.14em; text-transform: uppercase; }
+
+  .phases { display: flex; flex-direction: column; gap: 10px; }
+  .phase {
+    display: grid; grid-template-columns: 60px 1fr auto;
+    align-items: center; gap: 24px;
+    padding: 16px 26px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.02);
+    position: relative;
+    overflow: hidden;
+  }
+  .phase::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--orange);
+    transform: scaleY(0); transform-origin: top;
+    transition: transform 400ms;
+  }
+  [data-deck-active] .phase::before { transform: scaleY(1); transition-delay: calc(var(--i, 0) * 80ms + 400ms); }
+  .phase-num {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(232, 80, 10, 0.12);
+    color: var(--orange);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 700; font-size: 20px;
+    border: 1px solid rgba(232,80,10,0.3);
+  }
+  .phase-body h4 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+  .phase-body .topics { margin: 4px 0 0; font-size: 17px; color: var(--text-dim); font-family: var(--mono); letter-spacing: 0.01em; }
+  .phase-duration {
+    font-family: var(--mono); font-size: 17px; color: var(--text);
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--line-strong);
+    white-space: nowrap;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     SLIDE 6 — HOW EVERY CLASS WORKS
+     ───────────────────────────────────────────────────────────── */
+  .hour-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 56px; }
+  .hour-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01));
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 52px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hour-card.live { border-color: rgba(232,80,10,0.4); }
+  .hour-card.live::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--orange);
+  }
+  .hour-num {
+    font-family: var(--mono); font-size: 22px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--orange);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .hour-num .num {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: var(--orange); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; letter-spacing: 0;
+  }
+  .hour-title { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; margin: 28px 0 20px; line-height: 1.05; }
+  .hour-desc { font-size: 24px; color: var(--text-dim); line-height: 1.5; }
+  .hour-tags { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 32px; }
+  .hour-tag { font-family: var(--mono); font-size: 18px; padding: 8px 16px; border-radius: 999px; background: rgba(255,255,255,0.05); color: var(--text-dim); border: 1px solid var(--line); }
+
+  .timeline { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; margin-top: 64px; position: relative; }
+  .timeline::before {
+    content: ''; position: absolute; top: 44px; left: 5%; right: 5%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--orange) 20%, var(--orange) 80%, transparent);
+    transform: scaleX(0); transform-origin: left;
+  }
+  [data-deck-active] .timeline::before { animation: draw-line 1.4s cubic-bezier(.2,.7,.2,1) both; animation-delay: 600ms; }
+  .tl-step { text-align: center; padding: 0 20px; position: relative; z-index: 2; }
+  .tl-node {
+    width: 88px; height: 88px; border-radius: 50%;
+    background: var(--navy-dark);
+    border: 2px solid var(--orange);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-weight: 700; font-size: 30px;
+    color: var(--orange);
+    margin-bottom: 24px;
+  }
+  .tl-step h5 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+  .tl-step p { margin: 12px 0 0; font-size: 20px; color: var(--text-dim); line-height: 1.4; }
+
+  /* ─────────────────────────────────────────────────────────────
+     SLIDE 7 — PROJECTS BENTO
+     ───────────────────────────────────────────────────────────── */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-auto-rows: 220px;
+    gap: 20px;
+    margin-top: 40px;
+    flex: 1;
+  }
+  .bento-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.008));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px 30px;
+    position: relative;
+    overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .bento-card::after {
+    content: ''; position: absolute; inset: 0;
+    border-radius: 18px;
+    border: 1px solid transparent;
+    background: linear-gradient(135deg, rgba(232,80,10,0.5), transparent 40%, transparent 60%, rgba(232,80,10,0.3)) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude;
+    opacity: 0.3;
+    pointer-events: none;
+  }
+  .bento-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .bento-phase {
+    font-family: var(--mono); font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--orange);
+    padding: 6px 12px; border-radius: 6px;
+    background: rgba(232,80,10,0.1);
+    border: 1px solid rgba(232,80,10,0.25);
+  }
+  .bento-name { font-size: 30px; font-weight: 600; letter-spacing: -0.015em; margin: 16px 0 0; line-height: 1.1; }
+  .bento-desc { font-size: 17px; color: var(--text-dim); line-height: 1.4; margin-top: 8px; }
+  .bento-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .bento-tag { font-family: var(--mono); font-size: 13px; padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,0.04); color: var(--text-dim); border: 1px solid var(--line); }
+
+  .bento-card.span-2 { grid-column: span 2; }
+  .bento-card.span-3 { grid-column: span 3; }
+  .bento-card.row-2 { grid-row: span 2; }
+  .bento-card.feat { background: linear-gradient(135deg, rgba(232,80,10,0.18), rgba(232,80,10,0.04)); border-color: rgba(232,80,10,0.35); }
+  .bento-card.feat .bento-phase { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2); }
+  .bento-card.feat .bento-name { font-size: 44px; }
+  .bento-card.feat .bento-desc { color: rgba(255,255,255,0.8); font-size: 20px; }
+
+  /* placeholder mini screenshot thing */
+  .bento-art {
+    position: absolute;
+    right: -20px; bottom: -30px;
+    width: 180px; height: 180px;
+    border-radius: 16px;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 10px, transparent 10px 20px),
+      rgba(0,0,0,0.3);
+    border: 1px solid var(--line);
+    transform: rotate(8deg);
+    opacity: 0.5;
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     SLIDE 8 — TESTIMONIALS
+     ───────────────────────────────────────────────────────────── */
+  .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 72px; }
+  .quote-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.008));
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 44px 40px;
+    display: flex; flex-direction: column; gap: 32px;
+    position: relative;
+  }
+  .quote-mark {
+    font-family: 'Inter'; font-size: 120px; line-height: 0.6;
+    color: var(--orange); font-weight: 800;
+    margin: 0;
+  }
+  .quote-text { font-size: 26px; line-height: 1.4; color: var(--text); font-weight: 400; letter-spacing: -0.005em; flex: 1; }
+  .quote-author { display: flex; align-items: center; gap: 16px; margin-top: auto; }
+  .quote-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--orange), var(--orange-soft));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 22px; color: #fff;
+  }
+  .quote-author .meta .n { font-size: 22px; font-weight: 600; }
+  .quote-author .meta .r { font-size: 17px; color: var(--text-dim); font-family: var(--mono); margin-top: 4px; }
+
+  /* ─────────────────────────────────────────────────────────────
+     SLIDE 9 — PRICING / ENROLL
+     ───────────────────────────────────────────────────────────── */
+  .s-enroll { background: var(--navy-dark); }
+  .enroll-wrap { display: grid; grid-template-columns: 1fr 720px; gap: 80px; flex: 1; align-items: center; }
+  .enroll-left .tag { font-family: var(--mono); font-size: 22px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--orange); margin-bottom: 28px; }
+  .enroll-left h2 { font-size: 96px; line-height: 0.95; letter-spacing: -0.035em; margin: 0; font-weight: 800; }
+  .enroll-left .sub { font-size: 30px; color: var(--text-dim); margin-top: 36px; line-height: 1.35; max-width: 720px; }
+  .enroll-left .meta-row { display: flex; gap: 40px; margin-top: 56px; }
+  .enroll-left .meta-item .k { font-family: var(--mono); font-size: 18px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dimmer); }
+  .enroll-left .meta-item .v { font-size: 30px; font-weight: 600; margin-top: 10px; letter-spacing: -0.01em; }
+
+  .enroll-card {
+    background: linear-gradient(180deg, var(--navy), rgba(26,26,46,0.7));
+    border: 1px solid rgba(232,80,10,0.4);
+    border-radius: 28px;
+    padding: 56px;
+    position: relative;
+    box-shadow: 0 0 80px rgba(232, 80, 10, 0.18), inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .enroll-card::before {
+    content: ''; position: absolute; inset: -1px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(232,80,10,0.6), transparent 40%, transparent 60%, rgba(232,80,10,0.4));
+    z-index: -1;
+    filter: blur(2px);
+    animation: pulse-glow 4s ease-in-out infinite;
+  }
+  .enroll-card .plan-tag {
+    font-family: var(--mono); font-size: 18px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--orange);
+  }
+  .enroll-card .plan-title { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; margin: 12px 0 8px; }
+  .enroll-card .plan-desc { font-size: 22px; color: var(--text-dim); }
+  .enroll-card .price { display: flex; align-items: baseline; gap: 12px; margin: 44px 0 40px; padding-bottom: 40px; border-bottom: 1px solid var(--line); }
+  .enroll-card .price .amt { font-size: 88px; font-weight: 800; letter-spacing: -0.035em; }
+  .enroll-card .price .unit { font-size: 22px; color: var(--text-dim); font-family: var(--mono); }
+  .enroll-card ul.inc { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; }
+  .enroll-card ul.inc li { display: flex; align-items: flex-start; gap: 16px; font-size: 21px; line-height: 1.3; }
+  .enroll-card ul.inc li::before {
+    content: ''; flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+    background: rgba(232,80,10,0.15);
+    border: 1px solid var(--orange);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23E8500A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M3 8l3.5 3.5L13 5'/></svg>");
+    background-repeat: no-repeat; background-position: center; background-size: 16px;
+    margin-top: -2px;
+  }
+  .enroll-cta {
+    margin-top: 44px;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 26px;
+    background: var(--orange);
+    color: #fff;
+    border-radius: 14px;
+    font-weight: 600; font-size: 26px; letter-spacing: -0.01em;
+    position: relative;
+    overflow: hidden;
+  }
+  .enroll-cta::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    transform: translateX(-100%);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+  @keyframes shimmer { 0%,70%,100% { transform: translateX(-100%);} 85%{transform:translateX(100%);} }
+  .enroll-cta .arrow { font-size: 24px; }
+
+  /* ─────────────────────────────────────────────────────────────
+     SLIDE 10 — FAQ
+     ───────────────────────────────────────────────────────────── */
+  .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 64px; }
+  .faq-item {
+    padding: 36px 40px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: rgba(255,255,255,0.02);
+    position: relative;
+    overflow: hidden;
+  }
+  .faq-item .q {
+    display: flex; align-items: flex-start; gap: 24px;
+    font-size: 26px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25;
+  }
+  .faq-item .q .plus {
+    flex-shrink: 0;
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(232,80,10,0.12);
+    border: 1px solid rgba(232,80,10,0.3);
+    color: var(--orange);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 400; font-family: var(--mono);
+    margin-top: 2px;
+  }
+  .faq-item .a { margin: 18px 0 0 60px; font-size: 19px; color: var(--text-dim); line-height: 1.5; }
+
+  /* ─────────────────────────────────────────────────────────────
+     SLIDE 11 — START CTA
+     ───────────────────────────────────────────────────────────── */
+  .s-final { background: var(--navy-dark); }
+  .final-center { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; z-index: 5; }
+  .final-eyebrow {
+    font-family: var(--mono); font-size: 22px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--orange);
+    display: inline-flex; align-items: center; gap: 16px;
+  }
+  .final-eyebrow::before, .final-eyebrow::after { content: ''; width: 60px; height: 1px; background: var(--orange); }
+  .final-title {
+    font-size: 200px; line-height: 0.9; font-weight: 800; letter-spacing: -0.045em;
+    margin: 40px 0 0;
+  }
+  .final-title .go { color: var(--orange); }
+  .final-sub { font-family: var(--mono); font-size: 28px; color: var(--text-dim); margin-top: 48px; letter-spacing: 0.02em; }
+  .final-ctas { display: flex; gap: 24px; margin-top: 72px; }
+  .final-btn {
+    padding: 26px 56px;
+    border-radius: 14px;
+    font-size: 26px; font-weight: 600; letter-spacing: -0.01em;
+    display: inline-flex; align-items: center; gap: 16px;
+  }
+  .final-btn.primary { background: var(--orange); color: #fff; box-shadow: 0 20px 60px rgba(232,80,10,0.35); }
+  .final-btn.outline { background: transparent; color: #fff; border: 1px solid var(--line-strong); }
+  .final-foot { position: absolute; bottom: 60px; left: 0; right: 0; text-align: center; font-family: var(--mono); font-size: 18px; color: var(--text-dimmer); letter-spacing: 0.14em; text-transform: uppercase; }
+  .final-foot .heart { color: var(--orange); }
+
+  /* Utility grid for 'at a glance' counters */
+  .counter { display: inline-flex; align-items: baseline; }
+
+</style>
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- ════════════════ 1. COVER ════════════════ -->
+  <section class="slide s-cover" data-label="Cover">
+    <div class="grid-bg"></div>
+    <div class="glow-orange" style="top: -300px; right: -300px;"></div>
+    <div class="glow-orange" style="bottom: -400px; left: -200px; opacity: 0.6;"></div>
+
+    <!-- Floating code snippets -->
+    <div class="code-float float" style="top: 160px; left: 80px; --rot: -4deg; transform: rotate(-4deg); animation-duration: 7s;">
+      <div><span class="c">// frontend</span></div>
+      <div><span class="k">const</span> <span class="p">app</span> = <span class="k">createRoot</span>(<span class="s">'#root'</span>);</div>
+      <div><span class="p">app</span>.<span class="k">render</span>(&lt;<span class="p">App</span>/&gt;);</div>
+    </div>
+    <div class="code-float float" style="top: 220px; right: 100px; --rot: 5deg; transform: rotate(5deg); animation-duration: 8s; animation-delay: -1s;">
+      <div><span class="c">// backend</span></div>
+      <div><span class="p">app</span>.<span class="k">get</span>(<span class="s">'/api/users'</span>, (req, res) =&gt; {</div>
+      <div>&nbsp;&nbsp;res.<span class="k">json</span>(users);</div>
+      <div>});</div>
+    </div>
+    <div class="code-float float" style="bottom: 280px; left: 140px; --rot: 3deg; transform: rotate(3deg); animation-duration: 9s; animation-delay: -2s;">
+      <div><span class="c">-- mysql</span></div>
+      <div><span class="k">SELECT</span> * <span class="k">FROM</span> <span class="p">students</span></div>
+      <div><span class="k">WHERE</span> <span class="p">status</span> = <span class="s">'enrolled'</span>;</div>
+    </div>
+    <div class="code-float float" style="bottom: 240px; right: 140px; --rot: -6deg; transform: rotate(-6deg); animation-duration: 7.5s; animation-delay: -3s;">
+      <div><span class="c">&lt;!-- html --&gt;</span></div>
+      <div>&lt;<span class="k">div</span> <span class="p">class</span>=<span class="s">"hero"</span>&gt;</div>
+      <div>&nbsp;&nbsp;&lt;<span class="k">h1</span>&gt;Hello&lt;/<span class="k">h1</span>&gt;</div>
+      <div>&lt;/<span class="k">div</span>&gt;</div>
+    </div>
+
+    <div class="cover-layout">
+      <div class="cover-top">
+        <div class="logo reveal">
+          <div class="logo-mark">Z</div>
+          <span>Zero to <b>Stack</b></span>
+        </div>
+        <div class="cover-badge reveal reveal-delay-1">
+          <span class="dot"></span>
+          2026 Batch · Now Enrolling
+        </div>
+      </div>
+
+      <div class="cover-center">
+        <h1 class="cover-title reveal reveal-delay-2">
+          Zero to
+          <span class="line2">Full&nbsp;Stack<span class="cursor"></span></span>
+        </h1>
+        <div class="cover-sub reveal reveal-delay-4">
+          <span><b>63</b> classes</span>
+          <span><b>126</b> hours</span>
+          <span><b>14</b> modules</span>
+          <span><b>10+</b> projects</span>
+        </div>
+      </div>
+
+      <div class="cover-bottom">
+        <div class="meta reveal reveal-delay-5">A Full Stack Web Development Program · Hyderabad, India</div>
+        <div class="meta reveal reveal-delay-5">2026 / PROSPECTUS</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════ 2. PROGRAM AT A GLANCE ════════════════ -->
+  <section class="slide" data-label="At a Glance">
+    <div class="grid-bg"></div>
+    <div class="slide-inner">
+      <div class="g-header">
+        <div>
+          <div class="eyebrow reveal">01 / Overview</div>
+          <h2 class="title reveal reveal-delay-1">The program<br/>at a glance.</h2>
+        </div>
+        <p class="body reveal reveal-delay-2" style="max-width: 540px; margin: 0; text-align: right;">
+          Two hours a day. Six months. One clear path from your first line of HTML to a deployed full-stack app.
+        </p>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card reveal reveal-delay-3">
+          <div class="stat-num"><span class="counter" data-target="63">0</span></div>
+          <div class="stat-label">Classes</div>
+          <div class="stat-note">Live, instructor-led</div>
+        </div>
+        <div class="stat-card reveal reveal-delay-4">
+          <div class="stat-num"><span class="counter" data-target="126">0</span></div>
+          <div class="stat-label">Hours</div>
+          <div class="stat-note">Total instruction time</div>
+        </div>
+        <div class="stat-card reveal reveal-delay-5">
+          <div class="stat-num"><span class="counter" data-target="14">0</span></div>
+          <div class="stat-label">Modules</div>
+          <div class="stat-note">Frontend + backend</div>
+        </div>
+        <div class="stat-card reveal reveal-delay-6">
+          <div class="stat-num"><span class="counter" data-target="10">0</span><span class="suffix">+</span></div>
+          <div class="stat-label">Projects</div>
+          <div class="stat-note">Portfolio-ready</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-chrome">
+      <span>Zero to Stack · 2026</span>
+      <span class="page-num">02 / 11</span>
+    </div>
+  </section>
+
+  <!-- ════════════════ 3. TECH STACK ════════════════ -->
+  <section class="slide s-tech" data-label="Tech Stack">
+    <div class="grid-bg"></div>
+    <div class="glow-orange" style="top: -400px; left: 40%; opacity: 0.4;"></div>
+
+    <div class="slide-inner" style="padding-bottom: 0;">
+      <div class="eyebrow reveal">02 / Technology</div>
+      <h2 class="title reveal reveal-delay-1" style="max-width: 1400px;">Technologies<br/>you will master.</h2>
+      <p class="body reveal reveal-delay-2" style="max-width: 900px; margin-top: 28px;">
+        Industry-standard tools, taught in order. From the first <span class="mono accent">&lt;html&gt;</span> tag to a deployed full-stack app on Vercel.
+      </p>
+    </div>
+
+    <!-- Marquee rows -->
+    <div class="marquee-wrap marquee-row-1">
+      <div class="marquee-track">
+        <!-- set A -->
+        <div class="tech-chip"><div class="ic" style="background:#E34F26;">H</div>HTML 5</div>
+        <div class="tech-chip"><div class="ic" style="background:#1572B6;">C</div>CSS 3</div>
+        <div class="tech-chip"><div class="ic" style="background:#F7DF1E;color:#111;">JS</div>JavaScript</div>
+        <div class="tech-chip"><div class="ic" style="background:#3178C6;">TS</div>TypeScript</div>
+        <div class="tech-chip"><div class="ic" style="background:#61DAFB;color:#111;">⚛</div>React</div>
+        <div class="tech-chip"><div class="ic" style="background:#000;border:1px solid #fff3;">N</div>Next.js</div>
+        <div class="tech-chip"><div class="ic" style="background:#06B6D4;">~</div>Tailwind</div>
+        <!-- set B (duplicate for seamless loop) -->
+        <div class="tech-chip"><div class="ic" style="background:#E34F26;">H</div>HTML 5</div>
+        <div class="tech-chip"><div class="ic" style="background:#1572B6;">C</div>CSS 3</div>
+        <div class="tech-chip"><div class="ic" style="background:#F7DF1E;color:#111;">JS</div>JavaScript</div>
+        <div class="tech-chip"><div class="ic" style="background:#3178C6;">TS</div>TypeScript</div>
+        <div class="tech-chip"><div class="ic" style="background:#61DAFB;color:#111;">⚛</div>React</div>
+        <div class="tech-chip"><div class="ic" style="background:#000;border:1px solid #fff3;">N</div>Next.js</div>
+        <div class="tech-chip"><div class="ic" style="background:#06B6D4;">~</div>Tailwind</div>
+      </div>
+    </div>
+
+    <div class="marquee-wrap marquee-row-2">
+      <div class="marquee-track-rev">
+        <div class="tech-chip"><div class="ic" style="background:#339933;">N</div>Node.js</div>
+        <div class="tech-chip"><div class="ic" style="background:#444;">E</div>Express</div>
+        <div class="tech-chip"><div class="ic" style="background:#00758F;">SQL</div>MySQL</div>
+        <div class="tech-chip"><div class="ic" style="background:#F05032;">Git</div>Git</div>
+        <div class="tech-chip"><div class="ic" style="background:#24292E;border:1px solid #fff3;">GH</div>GitHub</div>
+        <div class="tech-chip"><div class="ic" style="background:#FF6C37;">P</div>Postman</div>
+        <div class="tech-chip"><div class="ic" style="background:#000;border:1px solid #fff3;">▲</div>Vercel</div>
+        <!-- duplicate -->
+        <div class="tech-chip"><div class="ic" style="background:#339933;">N</div>Node.js</div>
+        <div class="tech-chip"><div class="ic" style="background:#444;">E</div>Express</div>
+        <div class="tech-chip"><div class="ic" style="background:#00758F;">SQL</div>MySQL</div>
+        <div class="tech-chip"><div class="ic" style="background:#F05032;">Git</div>Git</div>
+        <div class="tech-chip"><div class="ic" style="background:#24292E;border:1px solid #fff3;">GH</div>GitHub</div>
+        <div class="tech-chip"><div class="ic" style="background:#FF6C37;">P</div>Postman</div>
+        <div class="tech-chip"><div class="ic" style="background:#000;border:1px solid #fff3;">▲</div>Vercel</div>
+      </div>
+    </div>
+
+    <div class="slide-chrome">
+      <span>Zero to Stack · 2026</span>
+      <span class="page-num">03 / 11</span>
+    </div>
+  </section>
+
+  <!-- ════════════════ 4. FRONTEND TRACK ════════════════ -->
+  <section class="slide" data-label="Frontend Track">
+    <div class="grid-bg"></div>
+    <div class="glow-orange" style="top: -300px; right: -200px; opacity: 0.35;"></div>
+
+    <div class="slide-inner">
+      <div class="eyebrow reveal">03 / Curriculum</div>
+      <div class="curriculum-layout" style="margin-top: 40px;">
+        <div class="curr-left">
+          <div class="track-tag reveal reveal-delay-1">Track 01</div>
+          <h2 class="reveal reveal-delay-1">Frontend<br/>Track.</h2>
+          <p class="lead reveal reveal-delay-2">Everything that renders in the browser — structure, style, behavior, and modern component UIs.</p>
+          <div class="tot reveal reveal-delay-3">
+            <div class="big">34 days</div>
+            <div class="sm">9 Modules</div>
+          </div>
+        </div>
+
+        <div class="phases">
+          <div class="phase reveal reveal-delay-2" style="--i:0">
+            <div class="phase-num">01</div>
+            <div class="phase-body">
+              <h4>HTML Foundations</h4>
+              <p class="topics">semantic markup · forms · accessibility · SEO basics</p>
+            </div>
+            <div class="phase-duration">4 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-2" style="--i:1">
+            <div class="phase-num">02</div>
+            <div class="phase-body">
+              <h4>CSS &amp; Layout</h4>
+              <p class="topics">flexbox · grid · animations · responsive design</p>
+            </div>
+            <div class="phase-duration">3 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-3" style="--i:2">
+            <div class="phase-num">03</div>
+            <div class="phase-body">
+              <h4>HTML + CSS Projects</h4>
+              <p class="topics">portfolio · landing page · pixel-perfect clones</p>
+            </div>
+            <div class="phase-duration">3 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-3" style="--i:3">
+            <div class="phase-num">04</div>
+            <div class="phase-body">
+              <h4>JavaScript Core</h4>
+              <p class="topics">syntax · DOM · events · async · ES6+</p>
+            </div>
+            <div class="phase-duration">5 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-4" style="--i:4">
+            <div class="phase-num">05</div>
+            <div class="phase-body">
+              <h4>JavaScript Projects</h4>
+              <p class="topics">to-do list · quiz app · GitHub finder</p>
+            </div>
+            <div class="phase-duration">5 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-4" style="--i:5">
+            <div class="phase-num">06</div>
+            <div class="phase-body">
+              <h4>Advanced JavaScript</h4>
+              <p class="topics">closures · promises · patterns · modules</p>
+            </div>
+            <div class="phase-duration">3 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-5" style="--i:6">
+            <div class="phase-num">07</div>
+            <div class="phase-body">
+              <h4>React Basics</h4>
+              <p class="topics">components · props · state · rendering</p>
+            </div>
+            <div class="phase-duration">5 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-5" style="--i:7">
+            <div class="phase-num">08</div>
+            <div class="phase-body">
+              <h4>React Hooks</h4>
+              <p class="topics">useState · useEffect · custom hooks · context</p>
+            </div>
+            <div class="phase-duration">3 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-6" style="--i:8">
+            <div class="phase-num">09</div>
+            <div class="phase-body">
+              <h4>React API + Router</h4>
+              <p class="topics">fetch · axios · routing · protected routes</p>
+            </div>
+            <div class="phase-duration">3 Days</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-chrome">
+      <span>Zero to Stack · 2026</span>
+      <span class="page-num">04 / 11</span>
+    </div>
+  </section>
+
+  <!-- ════════════════ 5. BACKEND TRACK ════════════════ -->
+  <section class="slide" data-label="Backend Track">
+    <div class="grid-bg"></div>
+    <div class="glow-orange" style="top: -300px; left: -200px; opacity: 0.35;"></div>
+
+    <div class="slide-inner">
+      <div class="eyebrow reveal">03 / Curriculum</div>
+      <div class="curriculum-layout" style="margin-top: 40px;">
+        <div class="curr-left">
+          <div class="track-tag reveal reveal-delay-1">Track 02</div>
+          <h2 class="reveal reveal-delay-1">Backend<br/>Track.</h2>
+          <p class="lead reveal reveal-delay-2">Servers, databases, and the APIs that connect them — culminating in a deployed full-stack capstone.</p>
+          <div class="tot reveal reveal-delay-3">
+            <div class="big">28 days</div>
+            <div class="sm">5 Modules · Capstone</div>
+          </div>
+        </div>
+
+        <div class="phases">
+          <div class="phase reveal reveal-delay-2" style="--i:0">
+            <div class="phase-num">10</div>
+            <div class="phase-body">
+              <h4>Backend Basics</h4>
+              <p class="topics">HTTP · servers · request / response · middleware</p>
+            </div>
+            <div class="phase-duration">5 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-3" style="--i:1">
+            <div class="phase-num">11</div>
+            <div class="phase-body">
+              <h4>Node.js + File Structure</h4>
+              <p class="topics">npm · modules · routing · project structure</p>
+            </div>
+            <div class="phase-duration">3 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-4" style="--i:2">
+            <div class="phase-num">12</div>
+            <div class="phase-body">
+              <h4>REST API Design</h4>
+              <p class="topics">CRUD · validation · errors · auth · Postman</p>
+            </div>
+            <div class="phase-duration">5 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-5" style="--i:3">
+            <div class="phase-num">13</div>
+            <div class="phase-body">
+              <h4>MySQL &amp; Databases</h4>
+              <p class="topics">schemas · joins · indexes · migrations · queries</p>
+            </div>
+            <div class="phase-duration">10 Days</div>
+          </div>
+          <div class="phase reveal reveal-delay-6" style="--i:4">
+            <div class="phase-num">14</div>
+            <div class="phase-body">
+              <h4>Full Stack Capstone</h4>
+              <p class="topics">React + Node + MySQL · deployed to Vercel</p>
+            </div>
+            <div class="phase-duration">5 Days</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-chrome">
+      <span>Zero to Stack · 2026</span>
+      <span class="page-num">05 / 11</span>
+    </div>
+  </section>
+
+  <!-- ════════════════ 6. HOW EVERY CLASS WORKS ════════════════ -->
+  <section class="slide" data-label="How Classes Work">
+    <div class="grid-bg"></div>
+
+    <div class="slide-inner">
+      <div class="eyebrow reveal">04 / Method</div>
+      <h2 class="title reveal reveal-delay-1">How every<br/>class works.</h2>
+      <p class="body reveal reveal-delay-2" style="max-width: 900px; margin-top: 28px;">
+        Two hours, two halves. Watch it built in front of you — then build it yourself, same session.
+      </p>
+
+      <div class="hour-grid">
+        <div class="hour-card live reveal reveal-delay-3">
+          <div class="hour-num"><span class="num">1</span> Hour One · Theory</div>
+          <div class="hour-title">Live coding, no pre-recorded slides.</div>
+          <div class="hour-desc">Instructor types every line in real time. You see the bugs, the fixes, and the thinking behind the decisions — not a polished end state.</div>
+          <div class="hour-tags">
+            <span class="hour-tag">live-coded</span>
+            <span class="hour-tag">questions welcome</span>
+            <span class="hour-tag">real IDE</span>
+          </div>
+        </div>
+        <div class="hour-card reveal reveal-delay-4">
+          <div class="hour-num" style="color: var(--text);"><span class="num" style="background: rgba(255,255,255,0.1);">2</span> Hour Two · Practice</div>
+          <div class="hour-title">You build. We watch.</div>
+          <div class="hour-desc">Every concept gets a hands-on exercise or mini-project the same day. The instructor is on the call — stuck for more than five minutes and we jump in.</div>
+          <div class="hour-tags">
+            <span class="hour-tag">guided practice</span>
+            <span class="hour-tag">code review</span>
+            <span class="hour-tag">ship daily</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="timeline">
+        <div class="tl-step">
+          <div class="tl-node">01</div>
+          <h5>Learn the concept</h5>
+          <p>Short framing on what, why, and when to use it.</p>
+        </div>
+        <div class="tl-step">
+          <div class="tl-node">02</div>
+          <h5>Code it live</h5>
+          <p>Instructor builds it in the IDE. You follow along.</p>
+        </div>
+        <div class="tl-step">
+          <div class="tl-node">03</div>
+          <h5>Build something real</h5>
+          <p>You implement a variation on your own, same session.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-chrome">
+      <span>Zero to Stack · 2026</span>
+      <span class="page-num">06 / 11</span>
+    </div>
+  </section>
+
+  <!-- ════════════════ 7. PROJECTS ════════════════ -->
+  <section class="slide" data-label="Projects">
+    <div class="grid-bg"></div>
+    <div class="glow-orange" style="bottom: -400px; right: -300px; opacity: 0.4;"></div>
+
+    <div class="slide-inner">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+          <div class="eyebrow reveal">05 / Output</div>
+          <h2 class="title reveal reveal-delay-1">Real projects<br/>you will build.</h2>
+        </div>
+        <p class="body reveal reveal-delay-2" style="max-width: 480px; margin: 0; text-align: right;">
+          Ten portfolio-ready builds. Every one deployed, every one shippable.
+        </p>
+      </div>
+
+      <div class="bento">
+        <div class="bento-card span-2 reveal reveal-delay-3">
+          <div class="bento-top">
+            <span class="bento-phase">Phase 03</span>
+          </div>
+          <div>
+            <h3 class="bento-name">Portfolio Page</h3>
+            <p class="bento-desc">Your first deployed site.</p>
+            <div class="bento-tags">
+              <span class="bento-tag">HTML</span><span class="bento-tag">CSS</span>
+            </div>
+          </div>
+        </div>
+        <div class="bento-card span-2 reveal reveal-delay-3">
+          <div class="bento-top">
+            <span class="bento-phase">Phase 03</span>
+          </div>
+          <div>
+            <h3 class="bento-name">Landing Page</h3>
+            <p class="bento-desc">Pixel-perfect responsive marketing page.</p>
+            <div class="bento-tags">
+              <span class="bento-tag">HTML</span><span class="bento-tag">CSS</span>
+            </div>
+          </div>
+        </div>
+        <div class="bento-card span-2 row-2 feat reveal reveal-delay-4">
+          <div class="bento-top">
+            <span class="bento-phase">Capstone</span>
+          </div>
+          <div>
+            <h3 class="bento-name">Full Stack<br/>Capstone App</h3>
+            <p class="bento-desc">Your graduation project. React frontend, Node + Express API, MySQL database, deployed end-to-end.</p>
+            <div class="bento-tags">
+              <span class="bento-tag">React</span><span class="bento-tag">Node</span><span class="bento-tag">Express</span><span class="bento-tag">MySQL</span>
+            </div>
+          </div>
+          <div class="bento-art" style="background: repeating-linear-gradient(45deg, rgba(255,255,255,0.1) 0 10px, transparent 10px 20px), rgba(0,0,0,0.2);"></div>
+        </div>
+
+        <div class="bento-card span-2 reveal reveal-delay-4">
+          <div class="bento-top"><span class="bento-phase">Phase 05</span></div>
+          <div>
+            <h3 class="bento-name">To-Do List</h3>
+            <p class="bento-desc">State, persistence, and the DOM.</p>
+            <div class="bento-tags"><span class="bento-tag">JS</span><span class="bento-tag">localStorage</span></div>
+          </div>
+        </div>
+        <div class="bento-card span-2 reveal reveal-delay-5">
+          <div class="bento-top"><span class="bento-phase">Phase 05</span></div>
+          <div>
+            <h3 class="bento-name">Quiz App</h3>
+            <p class="bento-desc">Timers, scores, logic.</p>
+            <div class="bento-tags"><span class="bento-tag">JS</span></div>
+          </div>
+        </div>
+
+        <div class="bento-card reveal reveal-delay-5">
+          <div class="bento-top"><span class="bento-phase">Phase 05</span></div>
+          <div>
+            <h3 class="bento-name" style="font-size:24px;">GitHub Finder</h3>
+            <p class="bento-desc">First API call.</p>
+          </div>
+        </div>
+        <div class="bento-card reveal reveal-delay-6">
+          <div class="bento-top"><span class="bento-phase">Phase 07</span></div>
+          <div>
+            <h3 class="bento-name" style="font-size:24px;">Task Manager</h3>
+            <p class="bento-desc">React state mgmt.</p>
+          </div>
+        </div>
+        <div class="bento-card reveal reveal-delay-6">
+          <div class="bento-top"><span class="bento-phase">Phase 09</span></div>
+          <div>
+            <h3 class="bento-name" style="font-size:24px;">Movie Search</h3>
+            <p class="bento-desc">API + routing.</p>
+          </div>
+        </div>
+        <div class="bento-card reveal reveal-delay-7">
+          <div class="bento-top"><span class="bento-phase">Phase 12</span></div>
+          <div>
+            <h3 class="bento-name" style="font-size:24px;">Blog REST API</h3>
+            <p class="bento-desc">Full CRUD backend.</p>
+          </div>
+        </div>
+        <div class="bento-card reveal reveal-delay-7">
+          <div class="bento-top"><span class="bento-phase">Phase 13</span></div>
+          <div>
+            <h3 class="bento-name" style="font-size:24px;">Student Mgmt</h3>
+            <p class="bento-desc">API + MySQL.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-chrome">
+      <span>Zero to Stack · 2026</span>
+      <span class="page-num">07 / 11</span>
+    </div>
+  </section>
+
+  <!-- ════════════════ 8. TESTIMONIALS ════════════════ -->
+  <section class="slide" data-label="Students">
+    <div class="grid-bg"></div>
+
+    <div class="slide-inner">
+      <div class="eyebrow reveal">06 / Outcomes</div>
+      <h2 class="title reveal reveal-delay-1">Students who<br/>started from zero.</h2>
+      <p class="body reveal reveal-delay-2" style="max-width: 900px; margin-top: 28px;">
+        Graduates from the 2025 cohort — all began with no prior coding experience.
+      </p>
+
+      <div class="quotes">
+        <div class="quote-card reveal reveal-delay-3">
+          <p class="quote-mark">“</p>
+          <p class="quote-text">I couldn't open a terminal before this course. Six months later I shipped a React + Node app that's used by my college's student union.</p>
+          <div class="quote-author">
+            <div class="quote-avatar">PR</div>
+            <div class="meta">
+              <div class="n">Priya Reddy</div>
+              <div class="r">Frontend Intern · Hyderabad</div>
+            </div>
+          </div>
+        </div>
+        <div class="quote-card reveal reveal-delay-4">
+          <p class="quote-mark">“</p>
+          <p class="quote-text">The live-coding format is the difference. I've sat through recorded tutorials for years. Watching a real engineer hit a real bug and fix it taught me more than any course I've bought.</p>
+          <div class="quote-author">
+            <div class="quote-avatar">AK</div>
+            <div class="meta">
+              <div class="n">Arjun Khanna</div>
+              <div class="r">Full Stack Developer · Bengaluru</div>
+            </div>
+          </div>
+        </div>
+        <div class="quote-card reveal reveal-delay-5">
+          <p class="quote-mark">“</p>
+          <p class="quote-text">I went from non-tech background to a job offer eight weeks after the capstone. The projects list on my GitHub did most of the talking.</p>
+          <div class="quote-author">
+            <div class="quote-avatar">SM</div>
+            <div class="meta">
+              <div class="n">Sana Mirza</div>
+              <div class="r">Backend Engineer · Pune</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-chrome">
+      <span>Zero to Stack · 2026</span>
+      <span class="page-num">08 / 11</span>
+    </div>
+  </section>
+
+  <!-- ════════════════ 9. ENROLL / PRICING ════════════════ -->
+  <section class="slide s-enroll" data-label="Enroll">
+    <div class="grid-bg"></div>
+    <div class="glow-orange" style="top: 50%; right: 20%; transform: translateY(-50%); opacity: 0.5;"></div>
+
+    <div class="slide-inner">
+      <div class="enroll-wrap">
+        <div class="enroll-left">
+          <div class="tag reveal">07 / Enroll</div>
+          <h2 class="reveal reveal-delay-1">One course.<br/>Everything<br/>you need.</h2>
+          <p class="sub reveal reveal-delay-2">No tier system. No upsells. One program that takes you from zero to a shipped full-stack application.</p>
+          <div class="meta-row reveal reveal-delay-3">
+            <div class="meta-item">
+              <div class="k">Based in</div>
+              <div class="v">Hyderabad</div>
+            </div>
+            <div class="meta-item">
+              <div class="k">Per class</div>
+              <div class="v">2 hours</div>
+            </div>
+            <div class="meta-item">
+              <div class="k">Batch</div>
+              <div class="v">2026</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="enroll-card reveal reveal-delay-4">
+          <div class="plan-tag">Full Stack Program</div>
+          <div class="plan-title">Zero to Stack · 2026</div>
+          <div class="plan-desc">Six-month live program · cohort-based</div>
+          <div class="price">
+            <span class="amt">₹49,999</span>
+            <span class="unit">/ once</span>
+          </div>
+          <ul class="inc">
+            <li>63 live classes · 126 hours of instruction</li>
+            <li>14 modules across frontend &amp; backend tracks</li>
+            <li>10+ portfolio projects + capstone deployment</li>
+            <li>Instructor feedback on every submission</li>
+            <li>Private cohort community &amp; alumni network</li>
+            <li>Lifetime access to recordings &amp; materials</li>
+          </ul>
+          <div class="enroll-cta">Enroll now — 2026 Batch <span class="arrow">→</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-chrome">
+      <span>Zero to Stack · 2026</span>
+      <span class="page-num">09 / 11</span>
+    </div>
+  </section>
+
+  <!-- ════════════════ 10. FAQ ════════════════ -->
+  <section class="slide" data-label="FAQ">
+    <div class="grid-bg"></div>
+
+    <div class="slide-inner">
+      <div class="eyebrow reveal">08 / FAQ</div>
+      <h2 class="title reveal reveal-delay-1">Common<br/>questions.</h2>
+
+      <div class="faq-grid">
+        <div class="faq-item reveal reveal-delay-2">
+          <div class="q"><span class="plus">?</span><span>Do I need prior coding experience?</span></div>
+          <p class="a">No. The program starts at the first line of HTML. If you can use a laptop, you can start.</p>
+        </div>
+        <div class="faq-item reveal reveal-delay-3">
+          <div class="q"><span class="plus">?</span><span>Is the course fully online or in-person?</span></div>
+          <p class="a">Live online classes with a Hyderabad-based instructor. Recordings are available for every session.</p>
+        </div>
+        <div class="faq-item reveal reveal-delay-4">
+          <div class="q"><span class="plus">?</span><span>What hardware do I need?</span></div>
+          <p class="a">Any laptop with 8GB+ RAM running macOS, Windows, or Linux. We'll help set up your dev environment on day one.</p>
+        </div>
+        <div class="faq-item reveal reveal-delay-5">
+          <div class="q"><span class="plus">?</span><span>Will I get help if I fall behind?</span></div>
+          <p class="a">Yes. Every class includes a guided practice hour, and there's a cohort Slack for round-the-clock peer and instructor help.</p>
+        </div>
+        <div class="faq-item reveal reveal-delay-6">
+          <div class="q"><span class="plus">?</span><span>Is there job placement support?</span></div>
+          <p class="a">We don't guarantee placement, but we provide portfolio review, GitHub polish, and referrals into our alumni network.</p>
+        </div>
+        <div class="faq-item reveal reveal-delay-7">
+          <div class="q"><span class="plus">?</span><span>What's the refund policy?</span></div>
+          <p class="a">Full refund available within the first two weeks, no questions asked. After that, pro-rated for documented reasons.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-chrome">
+      <span>Zero to Stack · 2026</span>
+      <span class="page-num">10 / 11</span>
+    </div>
+  </section>
+
+  <!-- ════════════════ 11. FINAL / START ════════════════ -->
+  <section class="slide s-final" data-label="Start">
+    <div class="grid-bg"></div>
+    <div class="glow-orange" style="top: -300px; left: 50%; transform: translateX(-50%); opacity: 0.6;"></div>
+    <div class="glow-orange" style="bottom: -400px; left: 50%; transform: translateX(-50%); opacity: 0.5;"></div>
+
+    <div class="final-center">
+      <div class="final-eyebrow reveal">Start your journey</div>
+      <h1 class="final-title reveal reveal-delay-2">
+        Go from zero<br/>to <span class="go">full stack</span>.
+      </h1>
+      <div class="final-sub reveal reveal-delay-4">63 classes · 126 hours · One clear path</div>
+      <div class="final-ctas reveal reveal-delay-5">
+        <div class="final-btn primary">Enroll Now <span>→</span></div>
+        <div class="final-btn outline">View Full Curriculum</div>
+      </div>
+    </div>
+    <div class="final-foot">
+      Built with <span class="heart">❤</span> in Hyderabad &nbsp;·&nbsp; Zero to Stack © 2026
+    </div>
+  </section>
+
+</deck-stage>
+
+<script>
+  // Count-up animation for stats on slide 2
+  const stage = document.querySelector('deck-stage');
+  const animated = new WeakSet();
+
+  function runCounter(el) {
+    if (animated.has(el)) return;
+    animated.add(el);
+    const target = parseInt(el.dataset.target, 10) || 0;
+    const duration = 1600;
+    const start = performance.now();
+    function tick(now) {
+      const t = Math.min(1, (now - start) / duration);
+      // ease-out-cubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = Math.round(target * eased);
+      if (t < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function runCountersOnSlide(slide) {
+    if (!slide) return;
+    slide.querySelectorAll('.counter').forEach(runCounter);
+  }
+
+  // Also reset counters when navigating back so they animate again
+  function resetCountersOnSlide(slide) {
+    if (!slide) return;
+    slide.querySelectorAll('.counter').forEach((el) => {
+      animated.delete(el);
+      el.textContent = '0';
+    });
+  }
+
+  stage.addEventListener('slidechange', (e) => {
+    const { slide, previousSlide } = e.detail;
+    if (previousSlide && previousSlide !== slide) resetCountersOnSlide(previousSlide);
+    // Let the reveal animation start before counters kick in
+    setTimeout(() => runCountersOnSlide(slide), 500);
+  });
+</script>
+
+</body>
+</html>
